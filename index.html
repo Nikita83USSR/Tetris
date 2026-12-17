@@ -9,14 +9,14 @@
     (() => {
       const fragmentParams = new URLSearchParams(location.hash.replace(/^#/, ''));
       const queryParams = new URLSearchParams(location.search);
-      const launchKeys = ['tgWebAppVersion', 'tgWebAppPlatform', 'tgWebAppData', 'tgWebAppThemeParams'];
+      const launchKeys = ['tgWebAppVersion', 'tgWebAppPlatform', 'tgWebAppData', 'tgWebAppThemeParams', 'tgWebAppStartParam'];
       const hasTelegramLaunchParams = launchKeys.some(key => fragmentParams.has(key) || queryParams.has(key));
       const hasTelegramBridge = Boolean(
         window.TelegramWebviewProxy ||
         window.TelegramWebviewProxyProto ||
         window.TelegramGameProxy
       );
-      const hasTelegramUserAgent = /Telegram(?:[-/ ]|$)/i.test(navigator.userAgent || '');
+      const hasTelegramUserAgent = /Telegram/i.test(navigator.userAgent || '');
 
       // In an ordinary browser this exits before making any request to telegram.org.
       if (!hasTelegramLaunchParams && !hasTelegramBridge && !hasTelegramUserAgent) return;
@@ -109,19 +109,6 @@
   <noscript><p style="position:fixed;z-index:10;top:50%;left:10%;right:10%;text-align:center">Для запуска Synth Block необходимо включить JavaScript.</p></noscript>
   <script>
     (()=>{
-      // Telegram-only: expand the Mini App and request native fullscreen.
-      // In a regular browser Telegram.WebApp is absent, so browser behavior is unchanged.
-      const telegramApp=window.Telegram?.WebApp;
-      if(telegramApp){
-        try{telegramApp.ready();}catch(_){}
-        try{telegramApp.expand();}catch(_){}
-        if(typeof telegramApp.requestFullscreen==='function'){
-          try{
-            const fullscreenRequest=telegramApp.requestFullscreen();
-            if(fullscreenRequest && typeof fullscreenRequest.catch==='function') fullscreenRequest.catch(()=>{});
-          }catch(_){}
-        }
-      }
       const frame=document.getElementById('game-frame');
       const fill=document.getElementById('meter-fill');
       const percent=document.getElementById('loading-percent');
